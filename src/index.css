@@ -439,7 +439,7 @@ h3, p { margin-top: 0; }
 .toast { position: fixed; z-index: 80; left: 50%; bottom: 96px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 10px; color: #fff; background: #27272a; box-shadow: 0 8px 25px #0003; font-size: 12px; text-align: center; }
 .not-found { min-height: 65vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }.not-found h1 { margin: 0; font-size: 24px; }.not-found p { color: var(--subtle); }
 
-.auth-page { min-height: 100%; display: grid; place-items: center; padding: 32px 20px; background: var(--page-bg); }
+.auth-page { min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px; background: var(--page-bg); }
 .auth-card { width: min(100%, 440px); padding: 30px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: 0 18px 48px rgb(15 23 42 / 8%); }
 .auth-back-link { display: inline-flex; align-items: center; gap: 7px; color: var(--subtle); text-decoration: none; font-size: 12px; }
 .auth-back-link:hover { color: var(--blue); }
