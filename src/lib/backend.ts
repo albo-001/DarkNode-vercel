@@ -125,7 +125,8 @@ export async function loadBackendAccount(
   ]))
   const cooldowns = Object.fromEntries(purchases.map((purchase) => [purchase.symbol, purchase.expiresAt ?? 0]))
   const transactions: AccountTransaction[] = (transactionsResult.data ?? [])
-    .filter((transaction) => ['bid', 'deposit', 'investment', 'swap'].includes(transaction.category))
+    .filter((transaction) => ['bid', 'deposit', 'investment', 'swap'].includes(transaction.category)
+      || (transaction.category === 'withdraw' && transaction.description.startsWith('Admin balance adjustment ')))
     .map((transaction) => ({
       id: transaction.id,
       category: transaction.category as AccountTransaction['category'],
@@ -267,6 +268,136 @@ export async function submitBackendWithdrawal(amount: number, phoneNumber: strin
   if (error) throw queryError('Could not submit withdrawal request', error)
   if (typeof data !== 'string') throw new Error('The withdrawal request returned an invalid ID.')
   return data
+}
+
+export type AdminTableName =
+  | 'profiles'
+  | 'wallets'
+  | 'wallet_transactions'
+  | 'investment_positions'
+  | 'investment_assets'
+  | 'auctions'
+  | 'auction_rounds'
+  | 'auction_entries'
+  | 'auction_results'
+  | 'referral_rewards'
+  | 'reward_events'
+  | 'platform_ledger'
+  | 'payment_requests'
+  | 'loan_applications'
+  | 'paystack_mpesa_deposits'
+
+export type AdminTableData = Record<AdminTableName, Record<string, unknown>[]>
+
+async function invokeAdminDashboard(body: Record<string, string>): Promise<unknown> {
+  const { data, error } = await requireSupabase().functions.invoke('admin-dashboard', {
+    body,
+  })
+  if (error) {
+    const context = 'context' in error ? error.context : null
+    if (context instanceof Response) {
+      const responseBody: unknown = await context.clone().json().catch(() => null)
+      if (isRecord(responseBody) && typeof responseBody.error === 'string') {
+        throw new Error(responseBody.error)
+      }
+    }
+    if (/failed to send a request/i.test(error.message)) {
+      throw new Error(
+        `Could not reach the admin-dashboard Edge Function. ${import.meta.env.DEV ? `This localhost app is using Supabase at ${supabaseUrl ?? 'VITE_SUPABASE_URL'}. ` : ''}Deploy the function to that Supabase project, then try again.`,
+      )
+    }
+    throw new Error(`Could not load admin dashboard: ${error.message}`)
+  }
+  if (typeof data !== 'object' || data === null) {
+    throw new Error('Admin dashboard returned an invalid response.')
+  }
+  return data
+}
+
+export async function loadBackendAdminData(accessKey: string): Promise<AdminTableData> {
+  const data = await invokeAdminDashboard({ action: 'load', accessKey })
+  if (!isRecord(data)) throw new Error('Admin dashboard returned an invalid response.')
+  return data as AdminTableData
+}
+
+export async function markBackendWithdrawalSuccessful(accessKey: string, requestId: string): Promise<void> {
+  const data = await invokeAdminDashboard({
+    action: 'mark_withdrawal_success',
+    accessKey,
+    requestId,
+  })
+  if (!isRecord(data) || data.status !== 'success' || data.id !== requestId) {
+    throw new Error('Admin dashboard returned an invalid payment request update.')
+  }
+}
+
+export type AdminWalletBalanceUpdate = {
+  userId: string
+  balance: number
+  updatedAt: string
+  adjustmentAmount: number
+  transaction?: {
+    id: string
+    category: 'deposit' | 'withdraw'
+    description: string
+    amount: number
+    createdAt: string
+  }
+}
+
+export async function setBackendAdminWalletBalance(
+  accessKey: string,
+  userId: string,
+  expectedBalance: number,
+  balance: number,
+): Promise<AdminWalletBalanceUpdate> {
+  const data = await invokeAdminDashboard({
+    action: 'set_wallet_balance',
+    accessKey,
+    userId,
+    expectedBalance: String(expectedBalance),
+    balance: String(balance),
+  })
+  if (!isRecord(data)) throw new Error('Admin dashboard returned an invalid wallet update.')
+
+  const nextBalance = Number(data.balance)
+  const adjustmentAmount = Number(data.adjustment_amount)
+  if (
+    data.user_id !== userId
+    || !Number.isFinite(nextBalance)
+    || nextBalance < 0
+    || !Number.isFinite(adjustmentAmount)
+    || typeof data.updated_at !== 'string'
+  ) {
+    throw new Error('Admin dashboard returned an invalid wallet update.')
+  }
+
+  let transaction: AdminWalletBalanceUpdate['transaction']
+  if (data.transaction_id !== null) {
+    if (
+      typeof data.transaction_id !== 'string'
+      || (data.transaction_category !== 'deposit' && data.transaction_category !== 'withdraw')
+      || typeof data.transaction_description !== 'string'
+      || typeof data.transaction_created_at !== 'string'
+    ) {
+      throw new Error('Admin dashboard returned an invalid wallet transaction.')
+    }
+    transaction = {
+      id: data.transaction_id,
+      category: data.transaction_category,
+      description: data.transaction_description,
+      amount: adjustmentAmount,
+      createdAt: data.transaction_created_at,
+    }
+  }
+
+  return {
+    userId,
+    balance: nextBalance,
+    updatedAt: data.updated_at,
+    adjustmentAmount,
+    ...(transaction ? { transaction } : {}),
+  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -8,6 +8,7 @@ import ArenaPage from './pages/ArenaPage'
 import InvestmentsPage from './pages/InvestmentsPage'
 import AccountPage from './pages/AccountPage'
 import AuthPage from './pages/AuthPage'
+import AdminPage from './pages/AdminPage'
 import type { AccountTransaction, Auction, AuctionProgress, Holding, LoanApplication, RewardRecord, Stock, Theme, UserProfile } from './types'
 import { auctions, currency, getNextAuctionBid } from './data'
 import { buyDemoInvestment, requestBackendMpesaDeposit, verifyBackendMpesaDeposit, verifyBackendDeposit, swapBackendInvestmentReturns, loadBackendAccount, loadBackendAuctions, loadBackendWalletBalance, placeBackendBid, submitBackendLoan, submitBackendWithdrawal } from './lib/backend'
@@ -1001,11 +1002,12 @@ function AppRoutes({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => vo
               ...profile,
               referralCode: createReferralCode(),
             })} />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>
       </main>
-      {!['/signin', '/signup'].includes(location.pathname) && <BottomNavigation />}
+      {!['/signin', '/signup', '/admin'].includes(location.pathname) && <BottomNavigation />}
       <AnimatePresence>
         {notice && (
           <motion.div

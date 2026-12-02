@@ -37,7 +37,18 @@ set is_admin = true
 where user_id = 'YOUR_AUTH_USER_UUID';
 ```
 
-Then pay the requested M-Pesa number or adjust the wallet balance manually and set the request status to `success` when paid. Changing status never refunds the withdrawal automatically. Requests that do not have enough wallet balance cannot be created.
+To allow password-only access to `/admin` (no Supabase sign-in or `is_admin` flag required), set a new strong `ADMIN_ACCESS_KEY` Supabase Edge Function secret and deploy the password-gated function. Do not reuse a key that has previously been embedded in frontend code:
+
+```sh
+supabase secrets set ADMIN_ACCESS_KEY='your-new-strong-unique-key'
+supabase functions deploy admin-dashboard
+```
+
+The function uses the Supabase service role key server-side and returns database rows only after verifying the key. The key must not be hardcoded into frontend code or committed to the repository. Rotate any key previously included in client code.
+
+Admin wallet balance editing also requires applying `202612030002_admin_wallet_balance.sql` before deploying `admin-dashboard`. The migration creates an atomic, service-role-only RPC that records each balance difference in wallet transaction history. The dashboard can then set an exact wallet total without editing rows manually.
+
+Then pay the requested M-Pesa number and set the request status to `success` when paid. Changing status never refunds the withdrawal automatically. Requests that do not have enough wallet balance cannot be created.
 
 When Supabase environment variables are absent, the app stays in isolated browser-demo mode. Demo data is never uploaded or migrated.
 

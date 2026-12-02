@@ -238,7 +238,7 @@ export default function HomePage({ theme, toggleTheme, notify, onPurchase, coold
               try {
                 const result = await onPurchase(selectedStock, shares)
                 if (result === 'success') {
-                  const purchaseMessage = `Demo investment recorded: ${shares} ${selectedStock.symbol} shares for ${currency(investmentAmountDue)}${firstInvestmentDiscount > 0 ? ` after a ${currency(firstInvestmentDiscount)} first-investment discount` : ''}.`
+                  const purchaseMessage = `Investment Recorded: ${shares} ${selectedStock.symbol} shares for ${currency(investmentAmountDue)}${firstInvestmentDiscount > 0 ? ` after a ${currency(firstInvestmentDiscount)} first-investment discount` : ''}.`
                   closeInvest()
                   setPurchaseSuccess(purchaseMessage)
                 } else {
