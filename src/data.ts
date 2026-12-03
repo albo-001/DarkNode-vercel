@@ -11,6 +11,17 @@ const demoPrize = (id: string, title: string, image: string, itemValue: number):
   itemValue,
 })
 
+const fixedPriceAuction = (id: string, title: string, image: string, bidAmount: number, prizeValue: number): Auction => ({
+  id,
+  title,
+  image,
+  bidder: 'No bids yet',
+  bid: bidAmount,
+  bidTarget: Math.round(prizeValue / bidAmount),
+  prizeValue,
+  fixedBidAmount: bidAmount,
+})
+
 export const stocks: Stock[] = [
   { symbol: 'AAPL', name: 'Apple', price: 214.75, change: 2.12, icon: stockLogo('apple.com') },
   { symbol: 'TSLA', name: 'Tesla', price: 251.84, change: -1.66, icon: stockLogo('tesla.com') },
@@ -166,63 +177,17 @@ export const auctions: Auction[] = [
   demoPrize('fridge', 'Win a Fridge', 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=1200&q=85', 90000),
   demoPrize('ring-light', 'Win a Ring Light', 'https://images.unsplash.com/photo-1520390138845-fd2d229dd553?w=1200&q=85', 8000),
   demoPrize('handbag', 'Win a Handbag', 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=1200&q=85', 15000),
-  {
-    id: 'boxer-150',
-    title: 'Win a Boxer 150 Motorbike',
-    image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1200&q=85',
-    bidder: 'No bids yet',
-    bid: 100,
-    bidTarget: 50,
-    prizeValue: 240000,
-  },
-  {
-    id: 'toyota-vitz',
-    title: 'Win a Toyota Vitz',
-    image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1200&q=85',
-    bidder: 'No bids yet',
-    bid: 700,
-    bidTarget: 50,
-    prizeValue: 1000000,
-  },
-  {
-    id: 'cash-500k',
-    title: 'Win KSh 500,000 Cash',
-    image: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1200&q=85',
-    bidder: 'No bids yet',
-    bid: 80,
-    bidTarget: 50,
-    prizeValue: 500000,
-  },
-  {
-    id: 'vr-headset',
-    title: 'Win a VR Headset',
-    image: 'https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=1200&q=85',
-    bidder: 'No bids yet',
-    bid: 100,
-    bidTarget: 50,
-    prizeValue: 75000,
-  },
-  {
-    id: 'mombasa-vacation',
-    title: 'Win a Vacation to Mombasa',
-    image: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1200&q=85',
-    bidder: 'No bids yet',
-    bid: 200,
-    bidTarget: 50,
-    prizeValue: 80000,
-  },
-  {
-    id: 'jbl-home-speaker',
-    title: 'Win a JBL Home Speaker',
-    image: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=1200&q=85',
-    bidder: 'No bids yet',
-    bid: 100,
-    bidTarget: 50,
-    prizeValue: 45000,
-  },
+  fixedPriceAuction('boxer-150', 'Win a Boxer 150 Motorbike', 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1200&q=85', 100, 240000),
+  fixedPriceAuction('toyota-vitz', 'Win a Toyota Vitz', 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1200&q=85', 700, 1000000),
+  fixedPriceAuction('cash-500k', 'Win KSh 500,000 Cash', 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1200&q=85', 80, 500000),
+  fixedPriceAuction('vr-headset', 'Win a VR Headset', 'https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=1200&q=85', 100, 75000),
+  fixedPriceAuction('mombasa-vacation', 'Win a Vacation to Mombasa', 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=1200&q=85', 200, 80000),
+  fixedPriceAuction('jbl-home-speaker', 'Win a JBL Home Speaker', 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=1200&q=85', 100, 45000),
 ]
 
 export function getNextAuctionBid(auction: Auction, entries: { amount: number }[], round = 0): number {
+  if (auction.fixedBidAmount !== undefined) return auction.fixedBidAmount
+
   if (auction.itemValue === undefined) {
     return (entries.slice(-1)[0]?.amount ?? auction.bid) + 1
   }

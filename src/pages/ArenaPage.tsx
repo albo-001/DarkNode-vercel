@@ -66,7 +66,7 @@ export default function ArenaPage({ notify, balance, placeBid, auctionProgress, 
                       <span style={{ width: `${bidCount / auction.bidTarget * 100}%` }} />
                     </div>
                     <span className="auction-entry-price">
-                      {auction.itemValue !== undefined ? 'Next entry: ' : 'Next bid: '}
+                      {auction.itemValue !== undefined ? 'Next entry: ' : auction.fixedBidAmount !== undefined ? 'Price per bid: ' : 'Next bid: '}
                       {currency(bidAmount)}
                     </span>
                     {(auction.itemValue !== undefined || auction.prizeValue !== undefined) && (
@@ -96,7 +96,10 @@ export default function ArenaPage({ notify, balance, placeBid, auctionProgress, 
             <img src={selectedAuction.image} alt="" />
             <div><span>Active auction</span><strong>{selectedAuction.title}</strong></div>
           </div>
-          {selectedAuction.itemValue === undefined && (
+          {selectedAuction.fixedBidAmount !== undefined && (
+            <div className="bid-summary"><span>Price per bid</span><strong>{currency(selectedAuction.fixedBidAmount)}</strong></div>
+          )}
+          {selectedAuction.itemValue === undefined && selectedAuction.fixedBidAmount === undefined && (
             <div className="bid-summary"><span>Current leading bid</span><strong>{currency(progressByAuction[selectedAuction.id]?.lastAmount ?? progressByAuction[selectedAuction.id]?.entries.slice(-1)[0]?.amount ?? selectedAuction.bid)}</strong></div>
           )}
           {(selectedAuction.itemValue !== undefined || selectedAuction.prizeValue !== undefined) && (
@@ -112,7 +115,7 @@ export default function ArenaPage({ notify, balance, placeBid, auctionProgress, 
             </div>
           )}
           <div className="bid-summary next-bid">
-            <span>{selectedAuction.itemValue === undefined ? 'Your minimum bid' : 'Your entry amount'}</span>
+            <span>{selectedAuction.itemValue !== undefined ? 'Your entry amount' : selectedAuction.fixedBidAmount !== undefined ? 'Fixed bid amount' : 'Your minimum bid'}</span>
             <strong>{currency(progressByAuction[selectedAuction.id]?.nextAmount ?? getNextAuctionBid(selectedAuction, progressByAuction[selectedAuction.id]?.entries ?? [], progressByAuction[selectedAuction.id]?.round ?? 0))}</strong>
           </div>
           <div className="bid-summary"><span>Bid entries</span><strong>{progressByAuction[selectedAuction.id]?.entryCount ?? progressByAuction[selectedAuction.id]?.entries.length ?? 0} / {selectedAuction.bidTarget}</strong></div>
@@ -120,6 +123,8 @@ export default function ArenaPage({ notify, balance, placeBid, auctionProgress, 
           <DemoNotice>
             {selectedAuction.itemValue !== undefined
               ? 'Demo auction only. Each randomly varied entry is below KSh 200. When all entries are placed, a winner is drawn, shown in Recent Winner, and a new round begins.'
+              : selectedAuction.fixedBidAmount !== undefined
+                ? 'Standard auction only. Each bid uses the fixed starting amount. When all bids are placed, a winner is drawn, shown in Recent Winner, and a new round begins.'
               : 'Standard bid only. Confirming deducts the minimum bid from your balance.'}
           </DemoNotice>
           <div className="modal-actions">

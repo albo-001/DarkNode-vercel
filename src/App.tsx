@@ -230,6 +230,7 @@ function loadAuctionProgress(): Record<string, AuctionProgress> {
         const validRecentWinner = Boolean(winner) && entries.length === 0
         if ((!validAmounts && !validRecentWinner) || (!validActiveProgress && !validRecentWinner)) continue
       }
+      if (auction.fixedBidAmount !== undefined && entries.some(({ amount }) => amount !== auction.fixedBidAmount)) continue
       emptyProgress[auction.id] = { entries, winner, round, ...(completedAt === undefined ? {} : { completedAt }) }
     }
     return emptyProgress

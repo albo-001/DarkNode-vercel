@@ -63,6 +63,7 @@ export type Auction = {
   bidTarget: number
   itemValue?: number
   prizeValue?: number
+  fixedBidAmount?: number
 }
 
 export type AuctionProgress = {

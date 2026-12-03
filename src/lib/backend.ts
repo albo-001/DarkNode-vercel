@@ -215,7 +215,7 @@ export async function loadBackendAuctions(): Promise<{ auctions: Auction[]; prog
         ? {}
         : startingBid === 0
           ? { itemValue: prizeValue }
-          : { prizeValue }),
+          : { prizeValue, fixedBidAmount: startingBid }),
     }
   })
   const progress: Record<string, AuctionProgress> = {}
