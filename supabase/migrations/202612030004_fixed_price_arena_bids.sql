@@ -17,26 +17,31 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_auction public.auctions%rowtype;
+  v_starting_bid numeric(14, 2);
+  v_prize_value numeric(14, 2);
+  v_bid_target integer;
   v_remaining numeric(14, 2);
   v_after integer;
   v_min numeric(14, 2);
   v_max numeric(14, 2);
   v_hash numeric;
 begin
-  select * into v_auction from public.auctions a where a.id = p_auction_id;
+  select a.starting_bid, a.prize_value, a.bid_target
+  into v_starting_bid, v_prize_value, v_bid_target
+  from public.auctions a
+  where a.id = p_auction_id;
   if not found then raise exception 'Auction is unavailable.'; end if;
-  if v_auction.prize_value is null then
-    return v_auction.starting_bid + p_count + 1;
+  if v_prize_value is null then
+    return v_starting_bid + p_count + 1;
   end if;
-  if v_auction.starting_bid > 0 then
-    return v_auction.starting_bid;
+  if v_starting_bid > 0 then
+    return v_starting_bid;
   end if;
-  v_remaining := v_auction.prize_value - p_total;
-  v_after := v_auction.bid_target - p_count - 1;
+  v_remaining := v_prize_value - p_total;
+  v_after := v_bid_target - p_count - 1;
   v_min := greatest(50, v_remaining - (199 * v_after));
   v_max := least(199, v_remaining - (50 * v_after));
-  if p_count >= v_auction.bid_target or v_min > v_max then
+  if p_count >= v_bid_target or v_min > v_max then
     raise exception 'Auction entry pricing is misconfigured.';
   end if;
   v_hash := abs(hashtextextended(p_auction_id || '-' || p_round || '-' || p_count, 0)::numeric);
