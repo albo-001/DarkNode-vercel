@@ -23,8 +23,8 @@ const actions: { key: Exclude<Panel, null>; title: string; subtitle: string; Ico
 ]
 
 const socialLinks = [
-  { name: 'Facebook', href: 'https://facebook.com/DarkNodeInvestment', className: 'facebook' },
-  { name: 'Instagram', href: 'https://www.instagram.com/darknode_investment?srtk=N3Fham4ya3J6bnJn', className: 'instagram' },
+  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596824535427&modal=focused_switcher_dialog', className: 'facebook' },
+  { name: 'Instagram', href: 'https://www.instagram.com/darknodeinvestments/', className: 'instagram' },
   { name: 'Telegram', href: 'https://t.me/+RVm6MzxzWi44NjY8', className: 'telegram' },
   { name: 'WhatsApp', href: 'https://chat.whatsapp.com/H0NWKaNViNm5XjPqwyyEd3?s=sh&p=a&mlu=4&ilr=4', className: 'whatsapp' },
 ]

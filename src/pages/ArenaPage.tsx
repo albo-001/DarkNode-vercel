@@ -69,7 +69,9 @@ export default function ArenaPage({ notify, balance, placeBid, auctionProgress, 
                       {auction.itemValue !== undefined ? 'Next entry: ' : 'Next bid: '}
                       {currency(bidAmount)}
                     </span>
-                    {auction.itemValue !== undefined && <span className="auction-entry-price">Estimated prize value: {currency(auction.itemValue)}</span>}
+                    {(auction.itemValue !== undefined || auction.prizeValue !== undefined) && (
+                      <span className="auction-entry-price">Approx. prize value: {currency(auction.prizeValue ?? auction.itemValue ?? 0)}</span>
+                    )}
                     {progress.winner && <span className="auction-winner">Last winner: {progress.winner}</span>}
                   </div>
                 )
@@ -97,11 +99,17 @@ export default function ArenaPage({ notify, balance, placeBid, auctionProgress, 
           {selectedAuction.itemValue === undefined && (
             <div className="bid-summary"><span>Current leading bid</span><strong>{currency(progressByAuction[selectedAuction.id]?.lastAmount ?? progressByAuction[selectedAuction.id]?.entries.slice(-1)[0]?.amount ?? selectedAuction.bid)}</strong></div>
           )}
+          {(selectedAuction.itemValue !== undefined || selectedAuction.prizeValue !== undefined) && (
+            <div className="bid-summary">
+              <span>Approx. prize value</span>
+              <strong>{currency(selectedAuction.prizeValue ?? selectedAuction.itemValue ?? 0)}</strong>
+            </div>
+          )}
           {selectedAuction.itemValue !== undefined && (
-            <>
-              <div className="bid-summary"><span>Estimated prize value</span><strong>{currency(selectedAuction.itemValue)}</strong></div>
-              <div className="bid-summary"><span>Total contributed</span><strong>{currency(progressByAuction[selectedAuction.id]?.totalAmount ?? (progressByAuction[selectedAuction.id]?.entries ?? []).reduce((total, entry) => total + entry.amount, 0))}</strong></div>
-            </>
+            <div className="bid-summary">
+              <span>Total contributed</span>
+              <strong>{currency(progressByAuction[selectedAuction.id]?.totalAmount ?? (progressByAuction[selectedAuction.id]?.entries ?? []).reduce((total, entry) => total + entry.amount, 0))}</strong>
+            </div>
           )}
           <div className="bid-summary next-bid">
             <span>{selectedAuction.itemValue === undefined ? 'Your minimum bid' : 'Your entry amount'}</span>

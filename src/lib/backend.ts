@@ -201,15 +201,23 @@ export async function loadBackendAuctions(): Promise<{ auctions: Auction[]; prog
   if (auctionsResult.error) throw queryError('Could not load auctions', auctionsResult.error)
   if (statusesResult.error) throw queryError('Could not load auction status', statusesResult.error)
 
-  const auctions: Auction[] = (auctionsResult.data ?? []).map((auction) => ({
-    id: auction.id,
-    title: auction.title,
-    image: auction.image_url,
-    bidder: 'Bidding',
-    bid: Number(auction.starting_bid),
-    bidTarget: auction.bid_target,
-    ...(auction.prize_value === null ? {} : { itemValue: Number(auction.prize_value) }),
-  }))
+  const auctions: Auction[] = (auctionsResult.data ?? []).map((auction) => {
+    const startingBid = Number(auction.starting_bid)
+    const prizeValue = auction.prize_value === null ? undefined : Number(auction.prize_value)
+    return {
+      id: auction.id,
+      title: auction.title,
+      image: auction.image_url,
+      bidder: 'Bidding',
+      bid: startingBid,
+      bidTarget: auction.bid_target,
+      ...(prizeValue === undefined
+        ? {}
+        : startingBid === 0
+          ? { itemValue: prizeValue }
+          : { prizeValue }),
+    }
+  })
   const progress: Record<string, AuctionProgress> = {}
   for (const status of statusesResult.data ?? []) {
     const entryCount = Number(status.entry_count)
