@@ -22,6 +22,16 @@ const actions: { key: Exclude<Panel, null>; title: string; subtitle: string; Ico
   { key: 'refer', title: 'Refer', subtitle: 'Get KSh 50', Icon: UserRoundPlus, color: 'pink' },
 ]
 
+function statementTransactionDescription(transaction: AccountTransaction): string {
+  if (transaction.description.startsWith('Admin balance adjustment')) {
+    return transaction.description.replace('Admin balance adjustment', 'Bonus')
+  }
+  if (transaction.category === 'investment') {
+    return transaction.description.replace(/demo investment/i, 'AI Investment')
+  }
+  return transaction.description
+}
+
 const socialLinks = [
   { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596824535427&modal=focused_switcher_dialog', className: 'facebook' },
   { name: 'Instagram', href: 'https://www.instagram.com/darknodeinvestments/', className: 'instagram' },
@@ -317,7 +327,7 @@ function AccountPanel({ panel, onClose, notify, transactions, loanApplications, 
       ...filteredTransactions.map((transaction) => [
         new Date(transaction.timestamp).toISOString(),
         transaction.category,
-        transaction.description,
+        statementTransactionDescription(transaction),
         String(transaction.amount),
       ]),
     ]
@@ -341,7 +351,7 @@ function AccountPanel({ panel, onClose, notify, transactions, loanApplications, 
               <div className="transaction-row" key={transaction.id}>
                 <span className="transaction-icon"><FileText size={16} /></span>
                 <span className="transaction-info">
-                  <strong>{transaction.description}</strong>
+                  <strong>{statementTransactionDescription(transaction)}</strong>
                   <small>{new Date(transaction.timestamp).toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short' })}</small>
                 </span>
                 <strong className={transaction.status && !['succeeded', 'failed', 'cancelled'].includes(transaction.status)

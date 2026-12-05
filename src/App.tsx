@@ -739,7 +739,7 @@ function AppRoutes({ theme, toggleTheme }: { theme: Theme; toggleTheme: () => vo
       setTransactions((current) => [{
         id: result.investment_id,
         category: 'investment',
-        description: `${stock.symbol} demo investment`,
+        description: `${stock.symbol} AI Investment`,
         amount: -chargedAmount,
         timestamp: Date.now(),
       }, ...current])
