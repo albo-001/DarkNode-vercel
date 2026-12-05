@@ -271,7 +271,7 @@ export default function HomePage({ theme, toggleTheme, notify, onPurchase, coold
             <h3>Get 20% off on your first investment</h3>
             <p>Your 20% discount is automatically applied to your first successful investment.</p>
           </div>
-          <DemoNotice />
+          <DemoNotice>Claim and Recieve the Welcome Bonus</DemoNotice>
           <button className="primary-button full-button" type="button" onClick={() => setOfferOpen(false)}>Got it</button>
         </Modal>
       )}
