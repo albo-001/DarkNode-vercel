@@ -19,7 +19,7 @@ const actions: { key: Exclude<Panel, null>; title: string; subtitle: string; Ico
   { key: 'rewards', title: 'Rewards', subtitle: 'Earn points', Icon: Gift, color: 'orange' },
   { key: 'support', title: 'Support', subtitle: 'Chat now', Icon: MessageCircle, color: 'cyan' },
   { key: 'security', title: 'Privacy', subtitle: 'Stay private', Icon: Shield, color: 'red' },
-  { key: 'refer', title: 'Refer', subtitle: 'Get KSh 10', Icon: UserRoundPlus, color: 'pink' },
+  { key: 'refer', title: 'Refer', subtitle: 'Get KSh 50', Icon: UserRoundPlus, color: 'pink' },
 ]
 
 const socialLinks = [
